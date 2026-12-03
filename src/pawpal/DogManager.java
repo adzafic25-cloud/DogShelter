@@ -10,6 +10,11 @@ import com.mongodb.client.result.UpdateResult;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 
 
@@ -72,5 +77,56 @@ public class DogManager {
         );
         boolean found = result.getMatchedCount() > 0;
         return found;
+    }
+    public int countByStatus(ArrayList<Dog> dogs, String status) {
+        int count = 0;
+        for (Dog dog : dogs) {
+            if (status.equals(dog.getStatus())) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public int countBySize(ArrayList<Dog> dogs, String size) {
+        int count = 0;
+        for (Dog dog : dogs) {
+            if (size.equals(dog.getSize())) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public void exportReport(Path filePath) throws IOException {
+        ArrayList<Dog> dogs = getAllDogs();
+
+        try (BufferedWriter writer = Files.newBufferedWriter(filePath, StandardCharsets.UTF_8)) {
+            writer.write("Ukupno pasa: " + dogs.size());
+            writer.newLine();
+            writer.write("U skloništu: " + countByStatus(dogs, Dog.STATUS_U_SKLONISTU));
+            writer.newLine();
+            writer.write("Udomljeni: " + countByStatus(dogs, Dog.STATUS_UDOMLJEN));
+            writer.newLine();
+            writer.write("Na liječenju: " + countByStatus(dogs, Dog.STATUS_NA_LIJECENJU));
+            writer.newLine();
+            writer.write("Po veličini:");
+            writer.newLine();
+            for (String size : Dog.SIZES) {
+                writer.write(size + ": " + countBySize(dogs, size));
+                writer.newLine();
+            }
+
+            writer.newLine();
+            writer.write("Evidencija pasa:");
+            writer.newLine();
+            writer.write("Ime | Dob | Pasmina | Status | Veličina");
+            writer.newLine();
+            for (Dog dog : dogs) {
+                writer.write(dog.getName() + " | " + dog.getAge() + " | " + dog.getBreed()
+                        + " | " + dog.getStatus() + " | " + dog.getSize());
+                writer.newLine();
+            }
+        }
     }
 }
