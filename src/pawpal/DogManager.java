@@ -65,4 +65,12 @@ public class DogManager {
         boolean deleted = result.getDeletedCount() > 0;
         return deleted;
     }
+    public boolean adoptDog(Dog dog) {
+        UpdateResult result = collection.updateOne(
+                Filters.eq("_id", new ObjectId(dog.getId())),
+                Updates.set("status", Dog.STATUS_UDOMLJEN)
+        );
+        boolean found = result.getMatchedCount() > 0;
+        return found;
+    }
 }
