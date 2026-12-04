@@ -37,6 +37,7 @@ public class DogManager {
 
     public void addDog(Dog dog) {
         collection.insertOne(dog.toDocument());
+        ActivityLogger.log("UPIS", "Upisan pas " + dog);
     }
 
     public ArrayList<Dog> getAllDogs() {
@@ -62,12 +63,18 @@ public class DogManager {
                 )
         );
         boolean found = result.getMatchedCount() > 0;
+        if (found) {
+            ActivityLogger.log("AŽURIRANJE", "Ažuriran karton [ID " + dog.getId() + "] -> " + dog);
+        }
         return found;
     }
 
     public boolean deleteDog(Dog dog) {
         DeleteResult result = collection.deleteOne(Filters.eq("_id", new ObjectId(dog.getId())));
         boolean deleted = result.getDeletedCount() > 0;
+        if (deleted) {
+            ActivityLogger.log("BRISANJE", "Izbrisan karton [ID " + dog.getId() + "] " + dog);
+        }
         return deleted;
     }
     public boolean adoptDog(Dog dog) {
@@ -76,6 +83,9 @@ public class DogManager {
                 Updates.set("status", Dog.STATUS_UDOMLJEN)
         );
         boolean found = result.getMatchedCount() > 0;
+        if (found) {
+            ActivityLogger.log("UDOMLJAVANJE", "Udomljen pas [ID " + dog.getId() + "] " + dog.getName());
+        }
         return found;
     }
     public int countByStatus(ArrayList<Dog> dogs, String status) {
